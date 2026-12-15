@@ -21,10 +21,6 @@ msgstr "Automatically center"
 msgid "Battery"
 msgstr "Battery"
 
-#: src/shared/components/BatteryBar.tsx
-msgid "Battery state of charge"
-msgstr "Battery state of charge"
-
 #: src/apps/admin/components/CarSelector.tsx
 #: src/shared/components/MapView.tsx
 msgid "Car"
@@ -106,7 +102,6 @@ msgstr "Expired"
 #. placeholder {0}: timeFormatter.format(hours, "hour")
 #. placeholder {0}: timeFormatter.format(mins, "minute")
 #: src/apps/share/App.tsx
-#: src/apps/share/App.tsx
 msgid "Expires {0}"
 msgstr "Expires {0}"
 
@@ -170,7 +165,6 @@ msgid "Outside"
 msgstr "Outside"
 
 #: src/shared/components/modules/EnergyModule.tsx
-#: src/shared/components/PowerBar.tsx
 msgid "Power"
 msgstr "Power"
 
@@ -217,7 +211,6 @@ msgstr "Traffic delay"
 msgid "Updated"
 msgstr "Updated"
 
-#: src/apps/admin/components/DurationSelector.tsx
 #: src/apps/admin/components/DurationSelector.tsx
 msgid "Use ETA"
 msgstr "Use ETA"
