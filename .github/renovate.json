@@ -3,33 +3,85 @@
   "extends": [
     "config:recommended"
   ],
+  "timezone": "Europe/Brussels",
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 20,
+  "prHourlyLimit": 0,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 6am on monday"
+    ]
+  },
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tool versions in workflows annotated with `# renovate: datasource=... depName=...` (e.g. golangci-lint)",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)\\s+[A-Za-z0-9_-]+: ['\"]?(?<currentValue>[^'\"\\s]+)['\"]?"
+      ]
+    }
+  ],
   "packageRules": [
     {
-      "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true,
-      "matchPackageNames": [
-        "/^@types//",
-        "/^eslint/",
-        "/^@eslint/",
-        "/^prettier/",
-        "/^typescript-eslint/",
-        "/^typescript/",
-        "/^vite/",
-        "/^@vitejs/",
-        "/@lingui/vite-plugin/"
-      ]
+      "description": "Keep the go.mod `go` directive moving, and ship it together with the golang Docker image",
+      "matchDatasources": [
+        "golang-version"
+      ],
+      "rangeStrategy": "bump",
+      "groupName": "Go toolchain"
     },
     {
-      "matchPackageNames": [
-        "typescript",
-        "eslint",
-        "prettier",
-        "vite"
+      "matchDatasources": [
+        "docker"
       ],
-      "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true
+      "matchPackageNames": [
+        "golang"
+      ],
+      "groupName": "Go toolchain"
+    },
+    {
+      "description": "Group non-major Go module updates into one weekly PR",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDatasources": [
+        "go"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "Go modules (non-major)"
+    },
+    {
+      "description": "Group non-major GitHub Actions updates into one weekly PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "GitHub Actions (non-major)"
+    },
+    {
+      "description": "Pin Docker images by digest so floating tags (e.g. distroless static:nonroot) get update PRs",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "pinDigests": true
     }
   ]
 }
