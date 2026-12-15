@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+// Top-level keys of the delta payloads produced by the Store.
+const (
+	keyTSMS       = "ts_ms"
+	keyLocation   = "location"
+	keyHistory30s = "history_30s"
+)
+
 // Store keeps per-car state and 30s history.
 type Store struct {
 	mu     sync.RWMutex
@@ -114,7 +121,7 @@ func (s *Store) updateHelper(carID, ts int64, updateFn func(*carEntry, map[strin
 	ce := s.ensure(carID)
 	ce.state.TSMS = ts
 
-	delta := map[string]any{"ts_ms": ts}
+	delta := map[string]any{keyTSMS: ts}
 	updateFn(ce, delta)
 
 	cutoff := ts - ceWindowMs(s.window)
@@ -146,8 +153,8 @@ func (s *Store) UpdateLocation(carID int64, ts int64, lat, lon, speedKPH, headin
 		}
 		ce.history.Path = append(ce.history.Path, Breadcrumb{TS: ts, Lat: lat, Lon: lon})
 
-		delta["location"] = ce.state.Location
-		delta["history_30s"] = map[string]any{
+		delta[keyLocation] = ce.state.Location
+		delta[keyHistory30s] = map[string]any{
 			"speed_kph":   ce.history.SpeedKPH,
 			"heading":     ce.history.Heading,
 			"elevation_m": ce.history.ElevationM,
@@ -164,8 +171,8 @@ func (s *Store) UpdateSpeed(carID int64, ts int64, speedKPH float64) []byte {
 		ce.state.Location.SpeedKPH = speedKPH
 		ce.history.SpeedKPH = append(ce.history.SpeedKPH, TimestampedFloat{TS: ts, V: speedKPH})
 
-		delta["location"] = ce.state.Location
-		delta["history_30s"] = map[string]any{"speed_kph": ce.history.SpeedKPH}
+		delta[keyLocation] = ce.state.Location
+		delta[keyHistory30s] = map[string]any{"speed_kph": ce.history.SpeedKPH}
 	})
 }
 
@@ -177,8 +184,8 @@ func (s *Store) UpdateHeading(carID int64, ts int64, heading float64) []byte {
 		ce.state.Location.Heading = heading
 		ce.history.Heading = append(ce.history.Heading, TimestampedFloat{TS: ts, V: heading})
 
-		delta["location"] = ce.state.Location
-		delta["history_30s"] = map[string]any{"heading": ce.history.Heading}
+		delta[keyLocation] = ce.state.Location
+		delta[keyHistory30s] = map[string]any{"heading": ce.history.Heading}
 	})
 }
 
@@ -190,8 +197,8 @@ func (s *Store) UpdateElevation(carID int64, ts int64, elevM float64) []byte {
 		ce.state.Location.ElevationM = elevM
 		ce.history.ElevationM = append(ce.history.ElevationM, TimestampedFloat{TS: ts, V: elevM})
 
-		delta["location"] = ce.state.Location
-		delta["history_30s"] = map[string]any{"elevation_m": ce.history.ElevationM}
+		delta[keyLocation] = ce.state.Location
+		delta[keyHistory30s] = map[string]any{"elevation_m": ce.history.ElevationM}
 	})
 }
 
@@ -204,7 +211,7 @@ func (s *Store) UpdateBatteryLevel(carID int64, ts int64, soc float64) []byte {
 		ce.history.SOCPct = append(ce.history.SOCPct, TimestampedFloat{TS: ts, V: soc})
 
 		delta["battery"] = ce.state.Battery
-		delta["history_30s"] = map[string]any{"soc_pct": ce.history.SOCPct}
+		delta[keyHistory30s] = map[string]any{"soc_pct": ce.history.SOCPct}
 	})
 }
 
@@ -217,7 +224,7 @@ func (s *Store) UpdatePower(carID int64, ts int64, powerW float64) []byte {
 		ce.history.PowerW = append(ce.history.PowerW, TimestampedFloat{TS: ts, V: powerW})
 
 		delta["battery"] = ce.state.Battery
-		delta["history_30s"] = map[string]any{"power_w": ce.history.PowerW}
+		delta[keyHistory30s] = map[string]any{"power_w": ce.history.PowerW}
 	})
 }
 
@@ -230,7 +237,7 @@ func (s *Store) UpdateInsideTemp(carID int64, ts int64, c float64) []byte {
 		ce.history.InsideC = append(ce.history.InsideC, TimestampedFloat{TS: ts, V: c})
 
 		delta["climate"] = ce.state.Climate
-		delta["history_30s"] = map[string]any{"inside_c": ce.history.InsideC}
+		delta[keyHistory30s] = map[string]any{"inside_c": ce.history.InsideC}
 	})
 }
 
@@ -243,7 +250,7 @@ func (s *Store) UpdateOutsideTemp(carID int64, ts int64, c float64) []byte {
 		ce.history.OutsideC = append(ce.history.OutsideC, TimestampedFloat{TS: ts, V: c})
 
 		delta["climate"] = ce.state.Climate
-		delta["history_30s"] = map[string]any{"outside_c": ce.history.OutsideC}
+		delta[keyHistory30s] = map[string]any{"outside_c": ce.history.OutsideC}
 	})
 }
 
