@@ -11,10 +11,7 @@ export default function App() {
   const token = useMemo(() => (window.location.hash || "").replace(/^#/, "") || undefined, []);
   const { state, connected, error } = useSSE(token);
 
-  const lastUpdated = useMemo(
-    () => (state?.ts_ms ? new Date(state.ts_ms).getTime() : undefined),
-    [state?.ts_ms]
-  );
+  const lastUpdated = state?.ts_ms ? new Date(state.ts_ms).getTime() : undefined;
 
   const expMs = useMemo(() => {
     if (!token) return undefined;
@@ -36,29 +33,30 @@ export default function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  const remainingLabel = useMemo(() => {
-    if (!expMs) return undefined;
-
+  let remainingLabel: string | undefined;
+  if (expMs) {
     const diffMs = expMs - nowMs;
-    if (diffMs <= 0) return t`Expired`;
-
-    const totalMin = Math.ceil(diffMs / 60000);
-    const hours = Math.floor(totalMin / 60);
-    const mins = totalMin % 60;
-
-    const timeFormatter = new Intl.RelativeTimeFormat(i18n.locale, {
-      style: "short",
-      numeric: "auto",
-    });
-
-    if (hours >= 1) {
-      return t`Expires ${timeFormatter.format(hours, "hour")}`;
-    } else if (mins >= 1) {
-      return t`Expires ${timeFormatter.format(mins, "minute")}`;
+    if (diffMs <= 0) {
+      remainingLabel = t`Expired`;
     } else {
-      return t`Expires in < 1 min`;
+      const totalMin = Math.ceil(diffMs / 60000);
+      const hours = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+
+      const timeFormatter = new Intl.RelativeTimeFormat(i18n.locale, {
+        style: "short",
+        numeric: "auto",
+      });
+
+      if (hours >= 1) {
+        remainingLabel = t`Expires ${timeFormatter.format(hours, "hour")}`;
+      } else if (mins >= 1) {
+        remainingLabel = t`Expires ${timeFormatter.format(mins, "minute")}`;
+      } else {
+        remainingLabel = t`Expires in < 1 min`;
+      }
     }
-  }, [expMs, nowMs, t, i18n]);
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
