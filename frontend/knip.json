@@ -2,17 +2,10 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "workspaces": {
     ".": {
-      "entry": [
-        "src/apps/admin/main.tsx",
-        "src/apps/share/main.tsx",
-        "vite.admin.config.ts",
-        "vite.share.config.ts",
-        "lingui.config.ts"
-      ],
+      "entry": ["lingui.config.ts"],
       "project": ["src/**/*.{ts,tsx}", "*.{ts,tsx,js,jsx}"],
       "ignoreDependencies": ["@lingui/macro", "tailwindcss"],
       "ignore": ["src/shared/api/types.ts"]
     }
-  },
-  "ignore": ["dist/**"]
+  }
 }

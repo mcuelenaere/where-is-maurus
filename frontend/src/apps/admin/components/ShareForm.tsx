@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 
 import { createShare } from "~/shared/api/admin";
@@ -20,13 +20,6 @@ export function ShareForm({ carId, etaMin }: Props) {
   const [token, setToken] = useState<string | undefined>();
   const [copied, setCopied] = useState(false);
 
-  const computedExpiresAt = useMemo(() => {
-    const totalMinutes = (ttlDays || 0) * 24 * 60 + (ttlHours || 0) * 60 + (ttlMinutes || 0);
-    const date = new Date(Date.now() + totalMinutes * 60 * 1000);
-    date.setSeconds(0);
-    return date.toISOString();
-  }, [ttlDays, ttlHours, ttlMinutes]);
-
   const exampleUrl = token ? `${shareBaseUrl ? shareBaseUrl : ""}/#${token}` : undefined;
 
   function handleDurationChange(days: number, hours: number, minutes: number) {
@@ -41,10 +34,15 @@ export function ShareForm({ carId, etaMin }: Props) {
       return;
     }
 
+    // Compute the expiry at submit time so it is relative to when the share is created.
+    const totalMinutes = (ttlDays || 0) * 24 * 60 + (ttlHours || 0) * 60 + (ttlMinutes || 0);
+    const expiresAt = new Date(Date.now() + totalMinutes * 60 * 1000);
+    expiresAt.setSeconds(0);
+
     setLoading(true);
     setError(undefined);
     try {
-      const res = await createShare({ car_id: carId, expires_at: computedExpiresAt });
+      const res = await createShare({ car_id: carId, expires_at: expiresAt.toISOString() });
       setToken(res.token);
     } catch (e) {
       setError(e instanceof Error ? e.message : t`Failed to create share`);

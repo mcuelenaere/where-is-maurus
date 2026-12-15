@@ -13,7 +13,6 @@ import (
 func NewRouter(allowedOrigins []string) *chi.Mux {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
 	r.Use(hlog.NewHandler(log.Logger))
 	r.Use(hlog.AccessHandler(func(r *http.Request, status, size int, duration time.Duration) {
 		hlog.FromRequest(r).Info().Int("status", status).Int("size", size).Dur("duration", duration).Msg("request")

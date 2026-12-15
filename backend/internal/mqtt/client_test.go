@@ -46,6 +46,7 @@ func (m *mockClient) SubscribeMultiple(_ map[string]byte, _ mqtt.MessageHandler)
 }
 func (m *mockClient) Unsubscribe(_ ...string) mqtt.Token       { return dummyToken{} }
 func (m *mockClient) AddRoute(_ string, _ mqtt.MessageHandler) {}
+func (m *mockClient) DeleteRoute(_ string)                     {}
 func (m *mockClient) OptionsReader() mqtt.ClientOptionsReader  { return mqtt.ClientOptionsReader{} }
 
 // message implements mqtt.Message

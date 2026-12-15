@@ -5,6 +5,12 @@ import (
 	"testing"
 )
 
+// History series keys used in the test deltas.
+const (
+	keySpeedKPH = "speed_kph"
+	keySOCPct   = "soc_pct"
+)
+
 func TestMergeDeltas(t *testing.T) {
 	// Test case 1: Empty deltas
 	result := mergeDeltas([]map[string]any{})
@@ -14,52 +20,52 @@ func TestMergeDeltas(t *testing.T) {
 
 	// Test case 2: Single delta
 	singleDelta := map[string]any{
-		"ts_ms": float64(1000),
-		"location": map[string]any{
-			"speed_kph": float64(50),
+		keyTSMS: float64(1000),
+		keyLocation: map[string]any{
+			keySpeedKPH: float64(50),
 		},
 	}
 	result = mergeDeltas([]map[string]any{singleDelta})
 	if result == nil {
 		t.Error("expected non-nil result for single delta")
 	}
-	if result["ts_ms"] != float64(1000) {
+	if result[keyTSMS] != float64(1000) {
 		t.Error("expected ts_ms to be preserved")
 	}
 
 	// Test case 3: Multiple deltas with different fields
 	delta1 := map[string]any{
-		"ts_ms": float64(1000),
-		"location": map[string]any{
-			"speed_kph": float64(50),
+		keyTSMS: float64(1000),
+		keyLocation: map[string]any{
+			keySpeedKPH: float64(50),
 		},
-		"history_30s": map[string]any{
-			"speed_kph": []any{map[string]any{"ts_ms": float64(1000), "v": float64(50)}},
+		keyHistory30s: map[string]any{
+			keySpeedKPH: []any{map[string]any{keyTSMS: float64(1000), "v": float64(50)}},
 		},
 	}
 	delta2 := map[string]any{
-		"ts_ms": float64(2000),
+		keyTSMS: float64(2000),
 		"battery": map[string]any{
-			"soc_pct": float64(75),
+			keySOCPct: float64(75),
 		},
-		"history_30s": map[string]any{
-			"soc_pct": []any{map[string]any{"ts_ms": float64(2000), "v": float64(75)}},
+		keyHistory30s: map[string]any{
+			keySOCPct: []any{map[string]any{keyTSMS: float64(2000), "v": float64(75)}},
 		},
 	}
 	delta3 := map[string]any{
-		"ts_ms": float64(1500),
+		keyTSMS: float64(1500),
 		"climate": map[string]any{
 			"inside_c": float64(22),
 		},
-		"history_30s": map[string]any{
-			"inside_c": []any{map[string]any{"ts_ms": float64(1500), "v": float64(22)}},
+		keyHistory30s: map[string]any{
+			"inside_c": []any{map[string]any{keyTSMS: float64(1500), "v": float64(22)}},
 		},
 	}
 
 	result = mergeDeltas([]map[string]any{delta1, delta2, delta3})
 
 	// Check that all fields are present
-	if result["location"] == nil {
+	if result[keyLocation] == nil {
 		t.Error("expected location to be present")
 	}
 	if result["battery"] == nil {
@@ -70,14 +76,14 @@ func TestMergeDeltas(t *testing.T) {
 	}
 
 	// Check that history_30s contains all fields
-	history, ok := result["history_30s"].(map[string]any)
+	history, ok := result[keyHistory30s].(map[string]any)
 	if !ok {
 		t.Error("expected history_30s to be present")
 	}
-	if history["speed_kph"] == nil {
+	if history[keySpeedKPH] == nil {
 		t.Error("expected speed_kph in history")
 	}
-	if history["soc_pct"] == nil {
+	if history[keySOCPct] == nil {
 		t.Error("expected soc_pct in history")
 	}
 	if history["inside_c"] == nil {
@@ -85,59 +91,59 @@ func TestMergeDeltas(t *testing.T) {
 	}
 
 	// Check that ts_ms is the latest (2000)
-	if result["ts_ms"] != float64(2000) {
-		t.Errorf("expected latest ts_ms 2000, got %v", result["ts_ms"])
+	if result[keyTSMS] != float64(2000) {
+		t.Errorf("expected latest ts_ms 2000, got %v", result[keyTSMS])
 	}
 }
 
 func TestMergeDeltasWithOverlappingHistory(t *testing.T) {
 	// Test merging when multiple deltas have history_30s
 	delta1 := map[string]any{
-		"ts_ms": float64(1000),
-		"history_30s": map[string]any{
-			"speed_kph": []any{map[string]any{"ts_ms": float64(1000), "v": float64(50)}},
+		keyTSMS: float64(1000),
+		keyHistory30s: map[string]any{
+			keySpeedKPH: []any{map[string]any{keyTSMS: float64(1000), "v": float64(50)}},
 		},
 	}
 	delta2 := map[string]any{
-		"ts_ms": float64(2000),
-		"history_30s": map[string]any{
-			"soc_pct": []any{map[string]any{"ts_ms": float64(2000), "v": float64(75)}},
+		keyTSMS: float64(2000),
+		keyHistory30s: map[string]any{
+			keySOCPct: []any{map[string]any{keyTSMS: float64(2000), "v": float64(75)}},
 		},
 	}
 
 	result := mergeDeltas([]map[string]any{delta1, delta2})
 
-	history, ok := result["history_30s"].(map[string]any)
+	history, ok := result[keyHistory30s].(map[string]any)
 	if !ok {
 		t.Error("expected history_30s to be present")
 	}
 
 	// Both history entries should be present
-	if history["speed_kph"] == nil {
+	if history[keySpeedKPH] == nil {
 		t.Error("expected speed_kph in history")
 	}
-	if history["soc_pct"] == nil {
+	if history[keySOCPct] == nil {
 		t.Error("expected soc_pct in history")
 	}
 
 	// ts_ms should be the latest
-	if result["ts_ms"] != float64(2000) {
-		t.Errorf("expected latest ts_ms 2000, got %v", result["ts_ms"])
+	if result[keyTSMS] != float64(2000) {
+		t.Errorf("expected latest ts_ms 2000, got %v", result[keyTSMS])
 	}
 }
 
 func TestMergeDeltasJSONCompatibility(t *testing.T) {
 	// Test that the merged delta can be marshaled to JSON
 	delta1 := map[string]any{
-		"ts_ms": float64(1000),
-		"location": map[string]any{
-			"speed_kph": float64(50),
+		keyTSMS: float64(1000),
+		keyLocation: map[string]any{
+			keySpeedKPH: float64(50),
 		},
 	}
 	delta2 := map[string]any{
-		"ts_ms": float64(2000),
+		keyTSMS: float64(2000),
 		"battery": map[string]any{
-			"soc_pct": float64(75),
+			keySOCPct: float64(75),
 		},
 	}
 
@@ -157,10 +163,10 @@ func TestMergeDeltasJSONCompatibility(t *testing.T) {
 	}
 
 	// Check that key fields are present
-	if unmarshaled["ts_ms"] == nil {
+	if unmarshaled[keyTSMS] == nil {
 		t.Error("expected ts_ms in unmarshaled result")
 	}
-	if unmarshaled["location"] == nil {
+	if unmarshaled[keyLocation] == nil {
 		t.Error("expected location in unmarshaled result")
 	}
 	if unmarshaled["battery"] == nil {

@@ -30,9 +30,11 @@ func newTestKeys(t *testing.T) *keys.Manager {
 	return km
 }
 
+const testCookieDomain = "localhost"
+
 func TestHealthz(t *testing.T) {
 	r := NewRouter(nil)
-	pub := &PublicHandlers{Keys: nil, Store: state.NewStore(), Hub: stream.NewHub(), CookieDomain: "localhost", Heartbeat: time.Millisecond * 50}
+	pub := &PublicHandlers{Keys: nil, Store: state.NewStore(), Hub: stream.NewHub(), CookieDomain: testCookieDomain, Heartbeat: time.Millisecond * 50}
 	r.Group(func(r chi.Router) { pub.Routes(r) })
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	w := httptest.NewRecorder()
@@ -44,7 +46,7 @@ func TestHealthz(t *testing.T) {
 
 func TestSessionSetsCookie(t *testing.T) {
 	km := newTestKeys(t)
-	pub := &PublicHandlers{Keys: km, Store: state.NewStore(), Hub: stream.NewHub(), CookieDomain: "localhost", Heartbeat: time.Millisecond * 50}
+	pub := &PublicHandlers{Keys: km, Store: state.NewStore(), Hub: stream.NewHub(), CookieDomain: testCookieDomain, Heartbeat: time.Millisecond * 50}
 	r := NewRouter(nil)
 	r.Group(func(r chi.Router) { pub.Routes(r) })
 
@@ -74,7 +76,7 @@ func TestSSEHeartbeatWithoutMQTT(t *testing.T) {
 	km := newTestKeys(t)
 	st := state.NewStore()
 	hub := stream.NewHub()
-	pub := &PublicHandlers{Keys: km, Store: st, Hub: hub, CookieDomain: "localhost", Heartbeat: time.Millisecond * 50}
+	pub := &PublicHandlers{Keys: km, Store: st, Hub: hub, CookieDomain: testCookieDomain, Heartbeat: time.Millisecond * 50}
 	r := NewRouter(nil)
 	r.Group(func(r chi.Router) { pub.Routes(r) })
 

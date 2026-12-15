@@ -104,30 +104,28 @@ func StartResampler(store *Store, hub *stream.Hub) {
 	}()
 }
 
-// mergeDeltas combines multiple delta maps into one, merging nested structures
+// mergeDeltas combines multiple delta maps into one, merging nested structures.
+// The first delta is used as the base and is modified in place.
 func mergeDeltas(deltas []map[string]any) map[string]any {
-	if len(deltas) == 0 {
-		return nil
-	}
-	if len(deltas) == 1 {
-		return deltas[0]
-	}
+	var result map[string]any
+	for _, delta := range deltas {
+		if result == nil {
+			// Start with the first delta
+			result = delta
+			continue
+		}
 
-	// Start with the first delta
-	result := deltas[0]
-
-	// Merge subsequent deltas
-	for _, delta := range deltas[1:] {
+		// Merge subsequent deltas
 		for key, value := range delta {
 			switch key {
-			case "ts_ms":
+			case keyTSMS:
 				// Keep the latest timestamp
 				if ts, ok := value.(float64); ok {
 					if resultTs, ok := result[key].(float64); !ok || ts > resultTs {
 						result[key] = value
 					}
 				}
-			case "history_30s":
+			case keyHistory30s:
 				// Merge history objects
 				if resultHistory, ok := result[key].(map[string]any); ok {
 					if newHistory, ok := value.(map[string]any); ok {
