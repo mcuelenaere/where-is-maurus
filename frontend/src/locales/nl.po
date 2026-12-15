@@ -21,10 +21,6 @@ msgstr "Automatisch centreren"
 msgid "Battery"
 msgstr "Batterij"
 
-#: src/shared/components/BatteryBar.tsx
-msgid "Battery state of charge"
-msgstr "Laadstatus van de batterij"
-
 #: src/apps/admin/components/CarSelector.tsx
 #: src/shared/components/MapView.tsx
 msgid "Car"
@@ -106,7 +102,6 @@ msgstr "Verlopen"
 #. placeholder {0}: timeFormatter.format(hours, "hour")
 #. placeholder {0}: timeFormatter.format(mins, "minute")
 #: src/apps/share/App.tsx
-#: src/apps/share/App.tsx
 msgid "Expires {0}"
 msgstr "Verloopt {0}"
 
@@ -170,7 +165,6 @@ msgid "Outside"
 msgstr "Buiten"
 
 #: src/shared/components/modules/EnergyModule.tsx
-#: src/shared/components/PowerBar.tsx
 msgid "Power"
 msgstr "Vermogen"
 
@@ -217,7 +211,6 @@ msgstr "Verkeersvertraging"
 msgid "Updated"
 msgstr "Bijgewerkt"
 
-#: src/apps/admin/components/DurationSelector.tsx
 #: src/apps/admin/components/DurationSelector.tsx
 msgid "Use ETA"
 msgstr "ETA gebruiken"
